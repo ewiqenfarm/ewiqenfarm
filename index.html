@@ -23,24 +23,27 @@
   
   html, body {
     height: 100%;
+    width: 100%;
+    max-width: 100vw;
     overflow: hidden;
     background: #F5F7F6;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    position: relative;
   }
   
+  /* iframe: full screen, tidak ada offset negatif yang memotong konten */
   .app-iframe {
     position: absolute;
-    top: -60px;                       /* Default, akan di-adjust via JS */
+    top: 0;
     left: 0;
     width: 100%;
-    height: calc(100% + 60px);        /* Default, akan di-adjust via JS */
+    height: 100%;
     border: none;
     display: block;
     background: #F5F7F6;
-    transition: top 0.2s, height 0.2s;
   }
   
-  /* Loading screen */
+  /* Loading screen — hanya 1, dari wrapper */
   .loading-screen {
     position: fixed;
     inset: 0;
@@ -50,11 +53,12 @@
     justify-content: center;
     background: linear-gradient(180deg, #F0FDF4 0%, #DCFCE7 100%);
     z-index: 9999;
-    transition: opacity 0.5s ease;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
   }
   
   .loading-screen.hide {
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
   }
   
@@ -100,9 +104,11 @@
   /* Install banner */
   .install-banner {
     position: fixed;
-    bottom: 20px;
+    bottom: max(20px, env(safe-area-inset-bottom, 0px));
     left: 20px;
     right: 20px;
+    max-width: 480px;
+    margin: 0 auto;
     background: linear-gradient(135deg, #00A86B, #00C97A);
     color: #fff;
     border-radius: 16px;
@@ -167,24 +173,70 @@
     flex-shrink: 0;
     line-height: 1;
   }
+
+  /* Modal install instructions */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 24px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+  }
+  .modal-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #111;
+    margin: 12px 0 8px;
+  }
+  .modal-message {
+    font-size: 13px;
+    color: #4B5563;
+    line-height: 1.6;
+  }
+  .modal-btn {
+    margin-top: 16px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: #00A86B;
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+  }
 </style>
 </head>
 <body>
 
-<!-- Loading Screen -->
+<!-- Loading Screen (hanya 1) -->
 <div class="loading-screen" id="loadingScreen">
   <div class="loading-logo">🐐</div>
   <div class="loading-text">Memuat eWiqenFarm...</div>
   <div class="loading-spinner"></div>
 </div>
 
-<!-- Iframe Web App -->
+<!-- Iframe Web App — full screen, tanpa offset negatif -->
 <iframe 
   class="app-iframe" 
   id="appIframe"
   src="https://script.google.com/macros/s/AKfycbyh7oGyXOGcqs9LmdDGViXuuZE-HrkSazvKc-smi4COvWqwUlyFnjtor0zvvFcuzTEZKg/exec"
   allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
-  loading="eager">
+  loading="eager"
+  title="eWiqenFarm">
 </iframe>
 
 <!-- Install Prompt Banner -->
@@ -199,88 +251,43 @@
 </div>
 
 <script>
-  // ============================================================
-  // 🔧 DYNAMIC OFFSET — Deteksi tinggi banner GAS
-  // ============================================================
   const iframe = document.getElementById('appIframe');
   const loadingScreen = document.getElementById('loadingScreen');
-  
-  /**
-   * Deteksi device & tinggi banner GAS
-   * GAS banner tinggi ±50-90px tergantung device
-   */
-  function getBannerOffset() {
-    const ua = navigator.userAgent;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    
-    // iOS Safari (PWA mode): banner tidak ada
-    if (window.navigator.standalone === true) return 0;
-    
-    // Android PWA standalone: banner tidak ada
-    if (window.matchMedia('(display-mode: standalone)').matches) return 0;
-    
-    // iOS Safari: banner ~60px
-    if (/iPhone|iPad|iPod/i.test(ua)) return 65;
-    
-    // Android Chrome mobile: banner ~55px
-    if (/Android/i.test(ua) && w < 768) return 55;
-    
-    // Tablet: banner ~65px
-    if (w < 1024) return 65;
-    
-    // Desktop: banner ~80px
-    return 80;
-  }
-  
-  /**
-   * Apply offset ke iframe
-   */
-  function applyBannerOffset() {
-    const offset = getBannerOffset();
-    
-    // Apply hanya kalau offset > 0 (bukan standalone)
-    if (offset > 0) {
-      iframe.style.top = `-${offset}px`;
-      iframe.style.height = `calc(100% + ${offset}px)`;
-      console.log('[PWA] Banner offset applied:', offset + 'px');
-    } else {
-      // Standalone mode: tidak ada banner, tampilkan penuh
-      iframe.style.top = '0';
-      iframe.style.height = '100%';
-      console.log('[PWA] Standalone mode — no offset');
-    }
-  }
-  
-  // Apply saat load
-  applyBannerOffset();
-  
-  // Re-apply saat resize (rotate device, dll)
-  let resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(applyBannerOffset, 300);
-  });
-  
-  // Re-apply saat orientation change (rotate device)
-  window.addEventListener('orientationchange', () => {
-    setTimeout(applyBannerOffset, 300);
-  });
-  
+  const installBanner = document.getElementById('installBanner');
+
   // ============================================================
-  // Hide loading screen saat iframe selesai load
+  // Full screen iframe — TIDAK pakai offset negatif
+  // Offset negatif memotong bagian atas/bawah aplikasi
+  // ============================================================
+  function applyFullScreen() {
+    iframe.style.top = '0';
+    iframe.style.left = '0';
+    iframe.style.width = '100%';
+    iframe.style.height = '100%';
+  }
+
+  applyFullScreen();
+
+  window.addEventListener('resize', applyFullScreen);
+  window.addEventListener('orientationchange', () => {
+    setTimeout(applyFullScreen, 200);
+  });
+
+  // ============================================================
+  // Loading — sembunyikan setelah iframe load (hanya 1 loading)
   // ============================================================
   const fallbackTimer = setTimeout(() => {
     loadingScreen.classList.add('hide');
-  }, 8000);
-  
+  }, 10000);
+
   iframe.addEventListener('load', () => {
     clearTimeout(fallbackTimer);
+    // beri sedikit waktu supaya app di dalam siap
     setTimeout(() => {
       loadingScreen.classList.add('hide');
-    }, 500);
+    }, 600);
   });
-  
+
   // ============================================================
   // PWA SERVICE WORKER
   // ============================================================
@@ -291,53 +298,52 @@
         .catch(err => console.warn('[PWA] SW failed:', err));
     });
   }
-  
+
   // ============================================================
   // INSTALL PROMPT
   // ============================================================
   let deferredPrompt = null;
-  const installBanner = document.getElementById('installBanner');
-  
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    
+
     const dismissed = localStorage.getItem('pwa-install-dismissed');
     const dismissedTime = dismissed ? parseInt(dismissed) : 0;
     const daysSinceDismiss = (Date.now() - dismissedTime) / (1000 * 60 * 60 * 24);
-    
+
     if (!dismissed || daysSinceDismiss > 7) {
       setTimeout(() => installBanner.classList.add('show'), 3000);
     }
   });
-  
+
   async function installPWA() {
     if (!deferredPrompt) {
       showInstallInstructions();
       return;
     }
-    
+
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
     console.log('[PWA] User choice:', outcome);
-    
+
     if (outcome === 'accepted') {
       installBanner.classList.remove('show');
       deferredPrompt = null;
     }
   }
-  
+
   function dismissInstall() {
     installBanner.classList.remove('show');
     localStorage.setItem('pwa-install-dismissed', Date.now().toString());
   }
-  
+
   function showInstallInstructions() {
     const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     const isAndroid = /Android/i.test(navigator.userAgent);
-    
+
     let steps = '';
-    
+
     if (isIOS) {
       steps = `
         <div style="text-align:left;font-size:13px;line-height:1.7">
@@ -366,35 +372,30 @@
         </div>
       `;
     }
-    
+
     const modal = document.createElement('div');
-    modal.className = 'modal-overlay show';
+    modal.className = 'modal-overlay';
     modal.innerHTML = `
-      <div class="modal-box" style="max-width:340px">
-        <div class="modal-icon info" style="font-size:24px">📱</div>
+      <div class="modal-box">
+        <div style="font-size:28px">📱</div>
         <div class="modal-title">Install eWiqenFarm</div>
-        <div class="modal-message" style="margin-bottom:16px">${steps}</div>
-        <div class="modal-actions">
-          <button class="modal-btn confirm" onclick="this.closest('.modal-overlay').remove()">Mengerti</button>
-        </div>
+        <div class="modal-message">${steps}</div>
+        <button class="modal-btn" onclick="this.closest('.modal-overlay').remove()">Mengerti</button>
       </div>
     `;
     document.body.appendChild(modal);
   }
-  
+
   window.addEventListener('appinstalled', () => {
     console.log('[PWA] App installed!');
     installBanner.classList.remove('show');
     deferredPrompt = null;
-    setTimeout(applyBannerOffset, 500);  // Re-apply offset
   });
-  
-  // Kalau sudah standalone → apply offset (kemungkinan 0)
+
   if (window.matchMedia('(display-mode: standalone)').matches ||
       window.navigator.standalone === true) {
     installBanner.classList.remove('show');
     console.log('[PWA] Standalone mode detected');
-    setTimeout(applyBannerOffset, 100);
   }
 </script>
 
