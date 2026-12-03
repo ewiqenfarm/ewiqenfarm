@@ -13,12 +13,12 @@
 <title>eWiqenFarm - Sistem Peternakan & Qurban</title>
 
 <!-- PWA / Install App -->
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="msapplication-TileColor" content="#0F766E">
-<meta name="msapplication-TileImage" content="icon-192.png">
+<link rel="manifest" href="/ewiqenfarm/manifest.json">
+<link rel="icon" href="/ewiqenfarm/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/ewiqenfarm/favicon-32.png">
+<link rel="apple-touch-icon" href="/ewiqenfarm/apple-touch-icon.png">
+<meta name="msapplication-TileColor" content="#00A86B">
+<meta name="msapplication-TileImage" content="/ewiqenfarm/icon-192.png">
 
 <!-- Google Fonts — Fredoka untuk judul login -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26302,7 +26302,7 @@ function closeMobileSidebar() {
 (function () {
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      navigator.serviceWorker.register('/ewiqenfarm/sw.js', { scope: '/ewiqenfarm/' }).then(function (reg) {
         console.log('[PWA] SW registered', reg.scope);
       }).catch(function (err) {
         console.warn('[PWA] SW register failed', err);
