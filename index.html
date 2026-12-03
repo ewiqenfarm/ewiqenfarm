@@ -83,21 +83,24 @@
   function createRunner() {
     var successHandler = null;
     var failureHandler = null;
+    var proxy = null;
 
     function runner() {}
 
+    // IMPORTANT: return Proxy (not plain runner) so chain works:
+    // google.script.run.withSuccessHandler(...).withFailureHandler(...).login(...)
     runner.withSuccessHandler = function (fn) {
       successHandler = fn;
-      return runner;
+      return proxy;
     };
     runner.withFailureHandler = function (fn) {
       failureHandler = fn;
-      return runner;
+      return proxy;
     };
-    runner.withUserObject = function () { return runner; };
+    runner.withUserObject = function () { return proxy; };
 
     // Proxy semua pemanggilan .namaFungsi(...)
-    return new Proxy(runner, {
+    proxy = new Proxy(runner, {
       get: function (target, prop) {
         if (prop in target) return target[prop];
         if (typeof prop !== 'string') return undefined;
@@ -124,6 +127,8 @@
         };
       }
     });
+
+    return proxy;
   }
 
   window.google = window.google || {};
