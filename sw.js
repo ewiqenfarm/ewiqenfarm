@@ -1,17 +1,19 @@
 // ============================================================
-// 🌐 SERVICE WORKER — eWiqenFarm PWA (v7.0.1)
+// SERVICE WORKER — eWiqenFarm PWA (v7.0.2)
 // ============================================================
 
-const CACHE_NAME = 'ewiqenfarm-v7-0-1';
+const CACHE_NAME = 'ewiqenfarm-v7-0-2';
 const CACHE_ASSETS = [
   '/ewiqenfarm/',
   '/ewiqenfarm/index.html',
   '/ewiqenfarm/manifest.json',
   '/ewiqenfarm/icon-192.png',
-  '/ewiqenfarm/icon-512.png'
+  '/ewiqenfarm/icon-512.png',
+  '/ewiqenfarm/favicon.ico',
+  '/ewiqenfarm/favicon-32.png',
+  '/ewiqenfarm/apple-touch-icon.png'
 ];
 
-// INSTALL
 self.addEventListener('install', event => {
   console.log('[SW] Installing...');
   event.waitUntil(
@@ -26,69 +28,63 @@ self.addEventListener('install', event => {
   );
 });
 
-// ACTIVATE
 self.addEventListener('activate', event => {
   console.log('[SW] Activating...');
   event.waitUntil(
     caches.keys()
-      .then(cacheNames => {
-        return Promise.all(
-          cacheNames.map(cacheName => {
-            if (cacheName !== CACHE_NAME) {
-              console.log('[SW] Deleting old cache:', cacheName);
-              return caches.delete(cacheName);
-            }
-          })
-        );
-      })
+      .then(cacheNames => Promise.all(
+        cacheNames.map(cacheName => {
+          if (cacheName !== CACHE_NAME) {
+            console.log('[SW] Deleting old cache:', cacheName);
+            return caches.delete(cacheName);
+          }
+        })
+      ))
       .then(() => self.clients.claim())
   );
 });
 
-// FETCH
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
-  
-  // Skip Google Apps Script
+
+  // Jangan cache / intersep Google Apps Script & Google CDN
   if (url.hostname.includes('script.google.com') ||
-      url.hostname.includes('googleusercontent.com')) {
+      url.hostname.includes('googleusercontent.com') ||
+      url.hostname.includes('googleapis.com') ||
+      url.hostname.includes('gstatic.com')) {
     return;
   }
-  
+
   if (event.request.method !== 'GET') return;
-  
+
   event.respondWith(
-    caches.match(event.request)
-      .then(cachedResponse => {
-        if (cachedResponse) {
-          fetch(event.request)
-            .then(networkResponse => {
-              if (networkResponse && networkResponse.status === 200) {
-                caches.open(CACHE_NAME).then(cache => {
-                  cache.put(event.request, networkResponse.clone());
-                });
-              }
-            })
-            .catch(() => {});
-          return cachedResponse;
-        }
-        
-        return fetch(event.request)
-          .then(networkResponse => {
-            if (networkResponse && networkResponse.status === 200) {
-              const responseClone = networkResponse.clone();
-              caches.open(CACHE_NAME).then(cache => {
-                cache.put(event.request, responseClone);
-              });
-            }
-            return networkResponse;
-          })
-          .catch(() => {
-            if (event.request.mode === 'navigate') {
-              return caches.match('/ewiqenfarm/index.html');
-            }
+    caches.match(event.request).then(cachedResponse => {
+      if (cachedResponse) {
+        // Stale-while-revalidate
+        fetch(event.request).then(networkResponse => {
+          if (networkResponse && networkResponse.status === 200) {
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put(event.request, networkResponse.clone());
+            });
+          }
+        }).catch(() => {});
+        return cachedResponse;
+      }
+
+      return fetch(event.request).then(networkResponse => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(event.request, responseClone);
           });
-      })
+        }
+        return networkResponse;
+      }).catch(() => {
+        if (event.request.mode === 'navigate') {
+          return caches.match('/ewiqenfarm/index.html');
+        }
+      });
+    })
   );
 });
 
