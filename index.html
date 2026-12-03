@@ -4,15 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#00A86B">
-
 <title>eWiqenFarm - Sistem Peternakan & Qurban</title>
 <link rel="manifest" href="/ewiqenfarm/manifest.json">
-
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="eWiqenFarm">
 <link rel="apple-touch-icon" href="/ewiqenfarm/icon-192.png">
-
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="eWiqenFarm">
 <link rel="icon" type="image/png" sizes="192x192" href="/ewiqenfarm/icon-192.png">
@@ -20,226 +17,134 @@
 
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  
   html, body {
-    height: 100%;
-    width: 100%;
-    max-width: 100vw;
-    overflow: hidden;
-    background: #F5F7F6;
+    height: 100%; width: 100%; max-width: 100vw;
+    overflow: hidden; background: #F5F7F6;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    position: relative;
   }
-  
-  /* iframe: full screen, tidak ada offset negatif yang memotong konten */
   .app-iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border: none;
-    display: block;
-    background: #F5F7F6;
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    border: none; display: block; background: #F5F7F6;
   }
-  
-  /* Loading screen — hanya 1, dari wrapper */
   .loading-screen {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
     background: linear-gradient(180deg, #F0FDF4 0%, #DCFCE7 100%);
     z-index: 9999;
     transition: opacity 0.45s ease, visibility 0.45s ease;
   }
-  
-  .loading-screen.hide {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  
+  .loading-screen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
   .loading-logo {
-    width: 96px;
-    height: 96px;
+    width: 96px; height: 96px;
     background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
     border-radius: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
     font-size: 46px;
     box-shadow: 0 16px 40px rgba(34, 197, 94, 0.4);
     margin-bottom: 24px;
     animation: logoFloat 2s ease-in-out infinite;
   }
-  
   @keyframes logoFloat {
     0%, 100% { transform: translateY(0) rotate(0deg); }
     50% { transform: translateY(-8px) rotate(-3deg); }
   }
-  
-  .loading-text {
-    font-size: 14px;
-    color: #6B7280;
-    font-weight: 600;
-  }
-  
+  .loading-text { font-size: 14px; color: #6B7280; font-weight: 600; }
   .loading-spinner {
-    width: 32px;
-    height: 32px;
+    width: 32px; height: 32px;
     border: 3px solid rgba(34, 197, 94, 0.2);
     border-top-color: #16A34A;
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
     margin-top: 16px;
   }
-  
-  @keyframes spin {
-    to { transform: rotate(360deg); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Multi-account warning */
+  .multi-account-banner {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: #FEF3C7; color: #92400E;
+    padding: 12px 16px; font-size: 13px; font-weight: 600;
+    text-align: center; z-index: 10000;
+    display: none; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
   }
-  
-  /* Install banner */
+  .multi-account-banner.show { display: block; }
+  .multi-account-banner a {
+    color: #B45309; font-weight: 800; text-decoration: underline;
+  }
+
   .install-banner {
     position: fixed;
     bottom: max(20px, env(safe-area-inset-bottom, 0px));
-    left: 20px;
-    right: 20px;
-    max-width: 480px;
-    margin: 0 auto;
+    left: 20px; right: 20px; max-width: 480px; margin: 0 auto;
     background: linear-gradient(135deg, #00A86B, #00C97A);
-    color: #fff;
-    border-radius: 16px;
-    padding: 16px;
+    color: #fff; border-radius: 16px; padding: 16px;
     box-shadow: 0 8px 32px rgba(0, 168, 107, 0.4);
-    z-index: 9998;
-    display: none;
-    align-items: center;
-    gap: 12px;
+    z-index: 9998; display: none; align-items: center; gap: 12px;
     transform: translateY(200px);
     transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
   }
-  
-  .install-banner.show {
-    display: flex;
-    transform: translateY(0);
-  }
-  
+  .install-banner.show { display: flex; transform: translateY(0); }
   .install-banner-icon {
-    width: 44px;
-    height: 44px;
-    background: rgba(255,255,255,0.2);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    flex-shrink: 0;
+    width: 44px; height: 44px; background: rgba(255,255,255,0.2);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
   }
-  
   .install-banner-text { flex: 1; min-width: 0; }
   .install-banner-title { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
   .install-banner-desc { font-size: 11.5px; opacity: 0.9; line-height: 1.3; }
-  
   .install-banner-btn {
-    background: #fff;
-    color: #00A86B;
-    border: none;
-    padding: 10px 16px;
-    border-radius: 10px;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-    font-family: inherit;
-    flex-shrink: 0;
-    transition: transform 0.15s;
+    background: #fff; color: #00A86B; border: none;
+    padding: 10px 16px; border-radius: 10px;
+    font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit; flex-shrink: 0;
   }
-  
-  .install-banner-btn:active { transform: scale(0.95); }
-  
   .install-banner-close {
-    background: rgba(255,255,255,0.2);
-    color: #fff;
-    border: none;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 700;
-    font-family: inherit;
-    flex-shrink: 0;
-    line-height: 1;
+    background: rgba(255,255,255,0.2); color: #fff; border: none;
+    width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+    font-size: 14px; font-weight: 700; font-family: inherit; flex-shrink: 0;
   }
-
-  /* Modal install instructions */
   .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 10000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 20px;
   }
   .modal-box {
-    background: #fff;
-    border-radius: 20px;
-    padding: 24px;
-    width: 100%;
-    max-width: 340px;
-    text-align: center;
+    background: #fff; border-radius: 20px; padding: 24px;
+    width: 100%; max-width: 360px; text-align: center;
     box-shadow: 0 16px 48px rgba(0,0,0,0.2);
   }
-  .modal-title {
-    font-size: 18px;
-    font-weight: 800;
-    color: #111;
-    margin: 12px 0 8px;
-  }
-  .modal-message {
-    font-size: 13px;
-    color: #4B5563;
-    line-height: 1.6;
-  }
+  .modal-title { font-size: 18px; font-weight: 800; color: #111; margin: 12px 0 8px; }
+  .modal-message { font-size: 13px; color: #4B5563; line-height: 1.6; text-align: left; }
   .modal-btn {
-    margin-top: 16px;
-    width: 100%;
-    padding: 12px;
-    border: none;
-    border-radius: 12px;
-    background: #00A86B;
-    color: #fff;
-    font-weight: 700;
-    font-size: 14px;
-    cursor: pointer;
-    font-family: inherit;
+    margin-top: 16px; width: 100%; padding: 12px; border: none; border-radius: 12px;
+    background: #00A86B; color: #fff; font-weight: 700; font-size: 14px;
+    cursor: pointer; font-family: inherit;
   }
 </style>
 </head>
 <body>
 
-<!-- Loading Screen (hanya 1) -->
+<div class="multi-account-banner" id="multiAccountBanner">
+  ⚠️ Browser multi-akun Google terdeteksi. Jika aplikasi blank, buka di 
+  <a href="javascript:void(0)" onclick="openIncognitoHint()">Incognito</a> 
+  atau gunakan Chrome Profile khusus.
+</div>
+
 <div class="loading-screen" id="loadingScreen">
   <div class="loading-logo">🐐</div>
   <div class="loading-text">Memuat eWiqenFarm...</div>
   <div class="loading-spinner"></div>
 </div>
 
-<!-- Iframe Web App — full screen, tanpa offset negatif -->
 <iframe 
   class="app-iframe" 
   id="appIframe"
-  src="https://script.google.com/macros/s/AKfycbyh7oGyXOGcqs9LmdDGViXuuZE-HrkSazvKc-smi4COvWqwUlyFnjtor0zvvFcuzTEZKg/exec"
+  src="https://script.google.com/macros/s/AKfycbyh7oGyXOGcqs9LmdDGViXuuZE-HrkSazvKc-smi4COvWqwUlyFnjtor0zvvFcuzTEZKg/exec?authuser=0"
   allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
   loading="eager"
   title="eWiqenFarm">
 </iframe>
 
-<!-- Install Prompt Banner -->
 <div class="install-banner" id="installBanner">
   <div class="install-banner-icon">📱</div>
   <div class="install-banner-text">
@@ -254,65 +159,89 @@
   const iframe = document.getElementById('appIframe');
   const loadingScreen = document.getElementById('loadingScreen');
   const installBanner = document.getElementById('installBanner');
+  const multiBanner = document.getElementById('multiAccountBanner');
 
-  // ============================================================
-  // Full screen iframe — TIDAK pakai offset negatif
-  // Offset negatif memotong bagian atas/bawah aplikasi
-  // ============================================================
+  // URL dasar (dengan authuser=0 untuk kurangi masalah multi-akun)
+  const BASE_URL = 'https://script.google.com/macros/s/AKfycbyh7oGyXOGcqs9LmdDGViXuuZE-HrkSazvKc-smi4COvWqwUlyFnjtor0zvvFcuzTEZKg/exec';
+
   function applyFullScreen() {
     iframe.style.top = '0';
     iframe.style.left = '0';
     iframe.style.width = '100%';
     iframe.style.height = '100%';
   }
-
   applyFullScreen();
-
   window.addEventListener('resize', applyFullScreen);
-  window.addEventListener('orientationchange', () => {
-    setTimeout(applyFullScreen, 200);
-  });
+  window.addEventListener('orientationchange', () => setTimeout(applyFullScreen, 200));
 
-  // ============================================================
-  // Loading — sembunyikan setelah iframe load (hanya 1 loading)
-  // ============================================================
-  const fallbackTimer = setTimeout(() => {
-    loadingScreen.classList.add('hide');
-  }, 10000);
-
+  // Loading
+  const fallbackTimer = setTimeout(() => loadingScreen.classList.add('hide'), 12000);
   iframe.addEventListener('load', () => {
     clearTimeout(fallbackTimer);
-    // beri sedikit waktu supaya app di dalam siap
-    setTimeout(() => {
-      loadingScreen.classList.add('hide');
-    }, 600);
+    setTimeout(() => loadingScreen.classList.add('hide'), 700);
   });
 
-  // ============================================================
-  // PWA SERVICE WORKER
-  // ============================================================
+  // Deteksi kemungkinan multi-akun (heuristik sederhana)
+  // Tidak 100% akurat, tapi cukup untuk menampilkan peringatan
+  function checkMultiAccountHint() {
+    // Jika user pernah gagal load sebelumnya, tampilkan banner
+    if (localStorage.getItem('ewiqen-multi-account-hint') === '1') {
+      multiBanner.classList.add('show');
+      // Geser iframe sedikit ke bawah agar tidak tertutup banner
+      iframe.style.top = '48px';
+      iframe.style.height = 'calc(100% - 48px)';
+    }
+  }
+  checkMultiAccountHint();
+
+  // Jika setelah 8 detik loading masih ada, anggap mungkin bermasalah multi-akun
+  setTimeout(() => {
+    if (!loadingScreen.classList.contains('hide')) {
+      localStorage.setItem('ewiqen-multi-account-hint', '1');
+      multiBanner.classList.add('show');
+      iframe.style.top = '48px';
+      iframe.style.height = 'calc(100% - 48px)';
+    }
+  }, 8000);
+
+  function openIncognitoHint() {
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    let steps = '';
+    if (isIOS) {
+      steps = 'Di Safari: tap ikon Tabs → tekan lama → "Private" → buka link ini lagi.';
+    } else if (isAndroid) {
+      steps = 'Di Chrome: tap menu ⋮ → "New Incognito tab" → buka link ini lagi.';
+    } else {
+      steps = 'Di Chrome: Ctrl+Shift+N (Windows) / Cmd+Shift+N (Mac) → buka link ini lagi.';
+    }
+    alert('Cara buka Incognito:\n\n' + steps + '\n\nAtau buat Chrome Profile baru hanya untuk 1 akun Google.');
+  }
+
+  // Coba reload dengan authuser berbeda jika user mau
+  function tryAuthUser(n) {
+    loadingScreen.classList.remove('hide');
+    iframe.src = BASE_URL + '?authuser=' + n;
+  }
+
+  // Service Worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/ewiqenfarm/sw.js')
-        .then(reg => console.log('[PWA] SW registered:', reg.scope))
-        .catch(err => console.warn('[PWA] SW failed:', err));
+        .then(reg => console.log('[PWA] SW registered'))
+        .catch(err => console.warn('[PWA] SW failed', err));
     });
   }
 
-  // ============================================================
-  // INSTALL PROMPT
-  // ============================================================
+  // Install prompt
   let deferredPrompt = null;
-
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-
     const dismissed = localStorage.getItem('pwa-install-dismissed');
     const dismissedTime = dismissed ? parseInt(dismissed) : 0;
-    const daysSinceDismiss = (Date.now() - dismissedTime) / (1000 * 60 * 60 * 24);
-
-    if (!dismissed || daysSinceDismiss > 7) {
+    const days = (Date.now() - dismissedTime) / (1000*60*60*24);
+    if (!dismissed || days > 7) {
       setTimeout(() => installBanner.classList.add('show'), 3000);
     }
   });
@@ -322,11 +251,8 @@
       showInstallInstructions();
       return;
     }
-
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-    console.log('[PWA] User choice:', outcome);
-
     if (outcome === 'accepted') {
       installBanner.classList.remove('show');
       deferredPrompt = null;
@@ -341,38 +267,14 @@
   function showInstallInstructions() {
     const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     const isAndroid = /Android/i.test(navigator.userAgent);
-
     let steps = '';
-
     if (isIOS) {
-      steps = `
-        <div style="text-align:left;font-size:13px;line-height:1.7">
-          <b>iOS (Safari):</b><br>
-          1. Tap tombol <b>Share</b> 📤<br>
-          2. Scroll → <b>Add to Home Screen</b><br>
-          3. Tap <b>Add</b><br><br>
-          <b>Catatan:</b> Harus pakai <b>Safari</b>
-        </div>
-      `;
+      steps = `<b>iOS (Safari):</b><br>1. Tap Share 📤<br>2. "Add to Home Screen"<br>3. Tap Add`;
     } else if (isAndroid) {
-      steps = `
-        <div style="text-align:left;font-size:13px;line-height:1.7">
-          <b>Android (Chrome):</b><br>
-          1. Tap menu <b>⋮</b> (pojok kanan)<br>
-          2. Pilih <b>Install app</b><br>
-          3. Tap <b>Install</b>
-        </div>
-      `;
+      steps = `<b>Android (Chrome):</b><br>1. Menu ⋮ → Install app<br>2. Tap Install`;
     } else {
-      steps = `
-        <div style="text-align:left;font-size:13px;line-height:1.7">
-          <b>Desktop (Chrome):</b><br>
-          1. Klik ikon <b>⊕</b> di address bar<br>
-          2. Klik <b>Install</b>
-        </div>
-      `;
+      steps = `<b>Desktop:</b><br>Klik ikon ⊕ di address bar → Install`;
     }
-
     const modal = document.createElement('div');
     modal.className = 'modal-overlay';
     modal.innerHTML = `
@@ -381,23 +283,18 @@
         <div class="modal-title">Install eWiqenFarm</div>
         <div class="modal-message">${steps}</div>
         <button class="modal-btn" onclick="this.closest('.modal-overlay').remove()">Mengerti</button>
-      </div>
-    `;
+      </div>`;
     document.body.appendChild(modal);
   }
 
   window.addEventListener('appinstalled', () => {
-    console.log('[PWA] App installed!');
     installBanner.classList.remove('show');
     deferredPrompt = null;
   });
 
-  if (window.matchMedia('(display-mode: standalone)').matches ||
-      window.navigator.standalone === true) {
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
     installBanner.classList.remove('show');
-    console.log('[PWA] Standalone mode detected');
   }
 </script>
-
 </body>
 </html>
