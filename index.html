@@ -7,7 +7,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0F766E">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="eWiqenFarm">
+<meta name="apple-mobile-web-app-title" content="eWiqenFarm">
 <title>eWiqenFarm - Sistem Peternakan & Qurban</title>
+
+<!-- PWA / Install App -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="msapplication-TileColor" content="#0F766E">
+<meta name="msapplication-TileImage" content="icon-192.png">
 
 <!-- Google Fonts — Fredoka untuk judul login -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26285,5 +26296,49 @@ function closeMobileSidebar() {
 
 
 </script>
+
+<script>
+/* PWA: register service worker + capture install prompt */
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').then(function (reg) {
+        console.log('[PWA] SW registered', reg.scope);
+      }).catch(function (err) {
+        console.warn('[PWA] SW register failed', err);
+      });
+    });
+  }
+
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    window.__ewiqenInstallPrompt = e;
+    console.log('[PWA] beforeinstallprompt siap — bisa install app');
+    // Optional: tampilkan tombol install jika ada elemen #btnInstallApp
+    var btn = document.getElementById('btnInstallApp');
+    if (btn) {
+      btn.style.display = '';
+      btn.onclick = function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function () {
+          deferredPrompt = null;
+          btn.style.display = 'none';
+        });
+      };
+    }
+  });
+
+  window.addEventListener('appinstalled', function () {
+    console.log('[PWA] App terpasang');
+    deferredPrompt = null;
+    var btn = document.getElementById('btnInstallApp');
+    if (btn) btn.style.display = 'none';
+  });
+})();
+</script>
+</body>
 </body>
 </html>
