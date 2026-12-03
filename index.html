@@ -2,111 +2,357 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#00A86B">
-<title>eWiqenFarm - Membuka Aplikasi...</title>
+<title>eWiqenFarm - Sistem Peternakan & Qurban</title>
 
-<!-- PWA meta (tetap bisa di-install) -->
 <link rel="manifest" href="/ewiqenfarm/manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="eWiqenFarm">
 <link rel="apple-touch-icon" href="/ewiqenfarm/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="eWiqenFarm">
+<link rel="icon" type="image/png" sizes="192x192" href="/ewiqenfarm/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/ewiqenfarm/icon-512.png">
 
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body {
-    height: 100%;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: linear-gradient(180deg, #F0FDF4 0%, #DCFCE7 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .box {
-    text-align: center;
-    padding: 32px 24px;
-    max-width: 360px;
-  }
-  .logo {
-    width: 88px; height: 88px;
-    background: linear-gradient(135deg, #22C55E, #16A34A);
-    border-radius: 24px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 42px;
-    margin: 0 auto 20px;
-    box-shadow: 0 12px 32px rgba(34, 197, 94, 0.35);
-  }
-  h1 {
-    font-size: 22px;
-    font-weight: 800;
-    color: #14532D;
-    margin-bottom: 8px;
-  }
-  p {
-    font-size: 14px;
-    color: #4B5563;
-    line-height: 1.5;
-    margin-bottom: 24px;
-  }
-  .btn {
-    display: inline-block;
-    background: #00A86B;
-    color: #fff;
-    text-decoration: none;
-    font-weight: 700;
-    font-size: 15px;
-    padding: 14px 28px;
-    border-radius: 14px;
-    box-shadow: 0 6px 20px rgba(0, 168, 107, 0.35);
-  }
-  .btn:active { transform: scale(0.97); }
-  .spinner {
-    width: 28px; height: 28px;
-    border: 3px solid rgba(0,168,107,0.2);
-    border-top-color: #00A86B;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin: 16px auto 0;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .note {
-    margin-top: 20px;
-    font-size: 12px;
-    color: #6B7280;
-  }
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  height:100%;width:100%;max-width:100vw;
+  overflow:hidden;background:#F5F7F6;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+.app-iframe{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  border:none;display:block;background:#F5F7F6;
+}
+.loading-screen{
+  position:fixed;inset:0;z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#F0FDF4 0%,#DCFCE7 100%);
+  transition:opacity .4s ease,visibility .4s ease;
+}
+.loading-screen.hide{opacity:0;visibility:hidden;pointer-events:none}
+.loading-logo{
+  width:96px;height:96px;border-radius:28px;
+  background:linear-gradient(135deg,#22C55E,#16A34A);
+  display:flex;align-items:center;justify-content:center;
+  font-size:46px;margin-bottom:20px;
+  box-shadow:0 16px 40px rgba(34,197,94,.4);
+  animation:float 2s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.loading-text{font-size:14px;color:#6B7280;font-weight:600}
+.loading-spinner{
+  width:32px;height:32px;margin-top:16px;border-radius:50%;
+  border:3px solid rgba(34,197,94,.2);border-top-color:#16A34A;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Multi-account recovery panel */
+.recover-panel{
+  position:fixed;inset:0;z-index:10000;
+  background:linear-gradient(180deg,#F0FDF4 0%,#DCFCE7 100%);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;text-align:center;
+}
+.recover-panel.show{display:flex}
+.recover-card{
+  background:#fff;border-radius:20px;padding:28px 22px;
+  max-width:400px;width:100%;
+  box-shadow:0 12px 40px rgba(0,0,0,.1);
+}
+.recover-card h2{font-size:18px;font-weight:800;color:#14532D;margin:12px 0 8px}
+.recover-card p{font-size:13px;color:#4B5563;line-height:1.55;margin-bottom:16px}
+.recover-actions{display:flex;flex-direction:column;gap:10px}
+.btn{
+  display:block;width:100%;padding:13px 16px;border:none;border-radius:12px;
+  font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;
+  text-decoration:none;text-align:center;
+}
+.btn-primary{background:#00A86B;color:#fff}
+.btn-secondary{background:#ECFDF5;color:#047857;border:1px solid #A7F3D0}
+.btn-muted{background:#F3F4F6;color:#374151}
+.btn-row{display:flex;gap:8px}
+.btn-row .btn{flex:1}
+.hint{
+  margin-top:14px;font-size:11.5px;color:#6B7280;line-height:1.45;
+  background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px 12px;
+  text-align:left;
+}
+.hint b{color:#92400E}
+
+.install-banner{
+  position:fixed;bottom:max(16px,env(safe-area-inset-bottom));
+  left:16px;right:16px;max-width:480px;margin:0 auto;z-index:9998;
+  background:linear-gradient(135deg,#00A86B,#00C97A);color:#fff;
+  border-radius:16px;padding:14px;box-shadow:0 8px 32px rgba(0,168,107,.4);
+  display:none;align-items:center;gap:12px;
+  transform:translateY(200px);transition:transform .35s cubic-bezier(.32,.72,0,1);
+}
+.install-banner.show{display:flex;transform:translateY(0)}
+.install-banner-icon{
+  width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;
+}
+.install-banner-text{flex:1;min-width:0}
+.install-banner-title{font-size:13px;font-weight:800}
+.install-banner-desc{font-size:11px;opacity:.9}
+.install-banner-btn{
+  background:#fff;color:#00A86B;border:none;padding:9px 14px;border-radius:10px;
+  font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;flex-shrink:0;
+}
+.install-banner-close{
+  background:rgba(255,255,255,.2);color:#fff;border:none;width:28px;height:28px;
+  border-radius:50%;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit;flex-shrink:0;
+}
 </style>
 </head>
 <body>
-  <div class="box">
-    <div class="logo">🐐</div>
-    <h1>eWiqenFarm</h1>
-    <p>Membuka aplikasi...</p>
-    <div class="spinner" id="spinner"></div>
-    <p class="note" id="note" style="display:none">
-      Jika tidak otomatis terbuka, tekan tombol di bawah.
+
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-logo">🐐</div>
+  <div class="loading-text" id="loadingText">Memuat eWiqenFarm...</div>
+  <div class="loading-spinner"></div>
+</div>
+
+<!-- Recovery panel untuk multi-akun / gagal load -->
+<div class="recover-panel" id="recoverPanel">
+  <div class="recover-card">
+    <div style="font-size:40px">🐐</div>
+    <h2>Gagal memuat aplikasi</h2>
+    <p>
+      Biasanya terjadi karena browser login <b>lebih dari 1 akun Google</b>.
+      Coba salah satu opsi di bawah — tetap di halaman ini.
     </p>
-    <a class="btn" id="openBtn" style="display:none;margin-top:12px"
-       href="https://script.google.com/macros/s/AKfycbyh7oGyXOGcqs9LmdDGViXuuZE-HrkSazvKc-smi4COvWqwUlyFnjtor0zvvFcuzTEZKg/exec">
-      Buka eWiqenFarm
-    </a>
+
+    <div class="recover-actions">
+      <button class="btn btn-primary" onclick="retryLoad(0)">Coba lagi (akun utama)</button>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="retryLoad(1)">Akun ke-2</button>
+        <button class="btn btn-secondary" onclick="retryLoad(2)">Akun ke-3</button>
+      </div>
+      <button class="btn btn-muted" onclick="retryLoad(-1)">Coba tanpa authuser</button>
+      <button class="btn btn-muted" onclick="openInNewTab()">Buka di tab baru</button>
+    </div>
+
+    <div class="hint">
+      <b>Tips paling ampuh:</b><br>
+      1. Pakai <b>Incognito / Private</b>, atau<br>
+      2. Buat <b>Chrome Profile baru</b> hanya 1 akun Google, atau<br>
+      3. Logout akun Google yang tidak dipakai, lalu refresh.
+    </div>
   </div>
+</div>
+
+<iframe
+  class="app-iframe"
+  id="appIframe"
+  title="eWiqenFarm"
+  allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
+  loading="eager"
+  referrerpolicy="no-referrer-when-downgrade">
+</iframe>
+
+<div class="install-banner" id="installBanner">
+  <div class="install-banner-icon">📱</div>
+  <div class="install-banner-text">
+    <div class="install-banner-title">Install eWiqenFarm</div>
+    <div class="install-banner-desc">Tambahkan ke layar utama</div>
+  </div>
+  <button class="install-banner-btn" onclick="installPWA()">Install</button>
+  <button class="install-banner-close" onclick="dismissInstall()">✕</button>
+</div>
 
 <script>
-  // URL Web App (langsung, tanpa iframe)
-  const APP_URL = 'https://script.google.com/macros/s/AKfycbyh7oGyXOGcqs9LmdDGViXuuZE-HrkSazvKc-smi4COvWqwUlyFnjtor0zvvFcuzTEZKg/exec';
+(function () {
+  // ============================================================
+  // CONFIG
+  // ============================================================
+  var BASE = 'https://script.google.com/macros/s/AKfycbyh7oGyXOGcqs9LmdDGViXuuZE-HrkSazvKc-smi4COvWqwUlyFnjtor0zvvFcuzTEZKg/exec';
+  var STORAGE_KEY = 'ewiqen_authuser';
+  var FAIL_KEY = 'ewiqen_fail_count';
 
-  // Redirect otomatis (paling stabil untuk multi-akun)
-  // Delay sedikit supaya user sempat lihat loading
-  setTimeout(() => {
-    window.location.replace(APP_URL);
-  }, 600);
+  var iframe = document.getElementById('appIframe');
+  var loading = document.getElementById('loadingScreen');
+  var loadingText = document.getElementById('loadingText');
+  var recover = document.getElementById('recoverPanel');
+  var installBanner = document.getElementById('installBanner');
 
-  // Fallback kalau redirect diblokir / lambat
-  setTimeout(() => {
-    document.getElementById('spinner').style.display = 'none';
-    document.getElementById('note').style.display = 'block';
-    document.getElementById('openBtn').style.display = 'inline-block';
-  }, 2500);
+  var loadTimer = null;
+  var watchdog = null;
+  var loadedOk = false;
+  var attempt = 0;
+
+  function buildUrl(authuser) {
+    // authuser: number >=0  → ?authuser=N
+    // authuser: -1          → plain URL
+    if (authuser === -1 || authuser === null || authuser === undefined) {
+      return BASE;
+    }
+    return BASE + (BASE.indexOf('?') >= 0 ? '&' : '?') + 'authuser=' + authuser;
+  }
+
+  function preferredAuthuser() {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === 'none') return -1;
+    if (saved !== null && saved !== '') {
+      var n = parseInt(saved, 10);
+      if (!isNaN(n)) return n;
+    }
+    // Default: authuser=0 (akun utama) — paling sering berhasil
+    return 0;
+  }
+
+  function setIframeSrc(url) {
+    loadedOk = false;
+    recover.classList.remove('show');
+    loading.classList.remove('hide');
+    loadingText.textContent = 'Memuat eWiqenFarm...';
+    // Force reload even if same URL
+    iframe.src = 'about:blank';
+    setTimeout(function () {
+      iframe.src = url;
+    }, 30);
+  }
+
+  function hideLoading() {
+    loading.classList.add('hide');
+  }
+
+  function showRecover() {
+    hideLoading();
+    recover.classList.add('show');
+    try {
+      var c = parseInt(localStorage.getItem(FAIL_KEY) || '0', 10) + 1;
+      localStorage.setItem(FAIL_KEY, String(c));
+    } catch (e) {}
+  }
+
+  // ============================================================
+  // Load strategy
+  // ============================================================
+  function startLoad(authuser) {
+    attempt++;
+    var url = buildUrl(authuser);
+    console.log('[eWiqen] Load attempt', attempt, 'authuser=', authuser, url);
+
+    if (loadTimer) clearTimeout(loadTimer);
+    if (watchdog) clearTimeout(watchdog);
+
+    setIframeSrc(url);
+
+    // Jika dalam 12 detik belum "ok", tampilkan recovery
+    watchdog = setTimeout(function () {
+      if (!loadedOk) {
+        console.warn('[eWiqen] Watchdog: load timeout / possible multi-account block');
+        showRecover();
+      }
+    }, 12000);
+  }
+
+  // iframe onload — bukan jaminan sukses (error page juga fire onload)
+  // Heuristik: cek contentWindow.length (cross-origin: sering 0 saat login/error page)
+  iframe.addEventListener('load', function () {
+    // about:blank skip
+    try {
+      if (!iframe.src || iframe.src === 'about:blank') return;
+    } catch (e) {}
+
+    // Beri waktu render
+    setTimeout(function () {
+      var ok = false;
+      try {
+        // Jika length > 0 biasanya nested frames GAS (sukses)
+        // Jika 0 sering login page / blocked / error
+        var w = iframe.contentWindow;
+        if (w && typeof w.length === 'number' && w.length > 0) {
+          ok = true;
+        }
+      } catch (e) {
+        // Cross-origin throw → anggap mungkin OK (banyak browser)
+        ok = true;
+      }
+
+      // Fallback: anggap OK setelah onload + delay (banyak kasus multi-akun
+      // tetap menampilkan blank meski onload fires — watchdog yang andalkan)
+      // Jadi di sini hanya "optimis" hide loading, watchdog tetap jalan
+      // sampai user berinteraksi / timeout.
+      if (ok) {
+        loadedOk = true;
+        if (watchdog) clearTimeout(watchdog);
+        hideLoading();
+        try { localStorage.setItem(FAIL_KEY, '0'); } catch (e) {}
+      } else {
+        // Belum yakin — biarkan watchdog yang putuskan
+        console.log('[eWiqen] onload, length check inconclusive');
+      }
+    }, 900);
+  });
+
+  // ============================================================
+  // Public actions (dipakai tombol recovery)
+  // ============================================================
+  window.retryLoad = function (authuser) {
+    try {
+      if (authuser === -1) localStorage.setItem(STORAGE_KEY, 'none');
+      else localStorage.setItem(STORAGE_KEY, String(authuser));
+    } catch (e) {}
+    startLoad(authuser);
+  };
+
+  window.openInNewTab = function () {
+    // Tetap sediakan opsi ini, tapi domain GitHub tidak diganti
+    var u = buildUrl(preferredAuthuser());
+    window.open(u, '_blank', 'noopener,noreferrer');
+  };
+
+  // ============================================================
+  // Start
+  // ============================================================
+  startLoad(preferredAuthuser());
+
+  // ============================================================
+  // PWA install
+  // ============================================================
+  var deferredPrompt = null;
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/ewiqenfarm/sw.js').catch(function () {});
+    });
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    var dismissed = localStorage.getItem('pwa-install-dismissed');
+    var t = dismissed ? parseInt(dismissed, 10) : 0;
+    if (!dismissed || (Date.now() - t) > 7 * 24 * 3600 * 1000) {
+      setTimeout(function () { installBanner.classList.add('show'); }, 4000);
+    }
+  });
+  window.installPWA = async function () {
+    if (!deferredPrompt) {
+      alert('Di Chrome Android: menu ⋮ → Install app\nDi iOS Safari: Share → Add to Home Screen');
+      return;
+    }
+    deferredPrompt.prompt();
+    var res = await deferredPrompt.userChoice;
+    if (res.outcome === 'accepted') {
+      installBanner.classList.remove('show');
+      deferredPrompt = null;
+    }
+  };
+  window.dismissInstall = function () {
+    installBanner.classList.remove('show');
+    localStorage.setItem('pwa-install-dismissed', String(Date.now()));
+  };
+  window.addEventListener('appinstalled', function () {
+    installBanner.classList.remove('show');
+    deferredPrompt = null;
+  });
+})();
 </script>
 </body>
 </html>
